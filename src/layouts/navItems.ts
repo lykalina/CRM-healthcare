@@ -32,8 +32,8 @@ export const NAV_ITEMS: MenuItem[] = [
         icon: MedIcon,
     },
     {
-        to: '/certificate',
-        label: 'Certificate',
+        to: '/certificates',
+        label: 'Certificates',
         icon: CertificateIcon,
     },
     {
