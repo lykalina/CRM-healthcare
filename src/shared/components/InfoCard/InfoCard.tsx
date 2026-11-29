@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import EditIcon from '../../icons/EditIcon/EditIcon';
 import Button from '../Button/Button';
+import { useInfoCardViewModel } from './useInfoCardViewModel';
 
 export interface InfoCardRow {
     id: string;
@@ -19,41 +19,19 @@ interface InfoCardComponentProps {
 }
 
 export default function InfoCard({ infoCard, onSave }: InfoCardComponentProps) {
-    const { title, rows = [] } = infoCard;
-
-    const [isEditing, setIsEditing] = useState(false);
-    const [editedValues, setEditedValues] = useState<Record<string, string>>({});
-
-    const startEditing = () => {
-        const draft: Record<string, string> = {};
-        rows.forEach((row) => {
-            draft[row.id] = row.value;
-        });
-        setEditedValues(draft);
-        setIsEditing(true);
-    };
-
-    const cancelEditing = () => {
-        setEditedValues({});
-        setIsEditing(false);
-    };
-
-    const saveEditing = () => {
-        const updatedRows = rows.map((row) => ({
-            ...row,
-            value: editedValues[row.id] ?? row.value,
-        }));
-        onSave?.(updatedRows);
-        setIsEditing(false);
-        setEditedValues({});
-    };
-
-    const handleChange = (id: string, value: string) => {
-        setEditedValues((prev) => ({ ...prev, [id]: value }));
-    };
+    const { title } = infoCard;
+    const {
+        rows,
+        isEditing,
+        editedValues,
+        startEditing,
+        cancelEditing,
+        saveEditing,
+        handleChange,
+    } = useInfoCardViewModel(infoCard, onSave);
 
     return (
-        <div className="bg-bg-card rounded-[10px] pb-[20px] lg:pb-[63px] w-full min-w-[479px]">
+        <div className="bg-bg-card rounded-[10px] pb-[20px] lg:pb-[63px] w-full lg-min-w-[479px]">
             <header className="flex justify-between items-center gap-[12px] pt-[14px] lg:pt-[20px] px-[14px] lg:pl-[20px] lg:pr-[30px] mb-[16px] lg:mb-[30px]">
                 <p className="text-[16px] sm:text-[18px] lg:text-[22px] font-bold break-words min-w-0">
                     {title}

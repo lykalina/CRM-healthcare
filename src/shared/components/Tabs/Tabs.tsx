@@ -11,16 +11,18 @@ export interface TabsProps {
 
 export default function Tabs({ tabs = [], onSelect }: TabsProps) {
     return (
-        <div className="border-b border-bg-border overflow-x-auto overflow-hidden scrollbar-hide">
-            <div className="flex text-font-tabs text-[13px] sm:text-[16px] lg:text-[22px] min-w-max">
+        <div className="relative overflow-x-auto overflow-y-hidden scrollbar-hide">
+            <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-bg-border" />
+
+            <div className="flex text-font-tabs text-[13px] sm:text-[16px] lg:text-[22px] min-w-max relative">
                 {tabs.map((tab) => (
                     <button
                         key={tab.id}
                         type="button"
-                        className={`whitespace-nowrap px-[10px] sm:px-[14px] lg:px-[20px] pt-[8px] lg:pt-[10px] pb-[8px] lg:pb-[10px] border-b translate-y-[1px] transition-colors ${
+                        className={`relative z-10 whitespace-nowrap px-[10px] sm:px-[14px] lg:px-[20px] pt-[8px] lg:pt-[10px] pb-[8px] lg:pb-[10px] border-b transition-colors ${
                             tab.selected
                                 ? 'border-b-bg-primary border-t border-l border-r border-bg-border rounded-t-lg'
-                                : 'border-bg-border cursor-pointer text-text-secondary hover:text-text-primary'
+                                : 'border-transparent cursor-pointer text-text-secondary hover:text-text-primary bg-transparent'
                         }`}
                         onClick={() => onSelect(tab.id)}
                     >
