@@ -5,6 +5,7 @@ import DropdownButton from '../../../shared/components/DropdownButton/DropdownBu
 import { useCertificateDetailViewModel } from './useCertificateDetailViewModel';
 import SocialIcon from "../../../shared/icons/SocialIcon/SocialIcon.tsx";
 import CollapsibleSection from "../../../shared/components/CollapsibleSection/CollapsibleSection.tsx";
+import Chat from "../Chat/Chat.tsx";
 
 export default function CertificateDetail() {
     const { id } = useParams<{ id: string }>();
@@ -45,10 +46,10 @@ export default function CertificateDetail() {
                 </div>
             </header>
 
-            <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-[20px] lg:gap-[24px] items-start">
+            <div className="grid grid-cols-1 xl:grid-cols-[479px_1fr] gap-[20px] lg:gap-[24px] items-start">
                 <InfoCard infoCard={infoCard} onSave={handleSaveInfo} />
 
-                <div className="flex flex-col gap-[20px]">
+                <div className="flex flex-col gap-[20px] max-w-[1180px]">
                     <div className="bg-bg-card rounded-[10px] overflow-hidden">
                         <div className="bg-[#A5A6F6] text-white text-[22px] lg:text-[28px] font-bold px-[20px] py-[16px]">
                             {certificate.status.label}
@@ -56,20 +57,13 @@ export default function CertificateDetail() {
                         <div className="p-[20px]">
                             <div className="flex items-center gap-[12px] mb-[16px]">
                             <span className="text-[20px] font-semibold text-text-primary">
-                                {certificate.status.stepsTab} ({certificate.status.stepsCount})
+                                {certificate.status.stepsTab}
                             </span>
                                 <SocialIcon type="telegram" />
                                 <SocialIcon type="messenger" />
                                 <SocialIcon type="phone" />
                             </div>
-                            <div className="bg-bg-primary rounded-[10px] p-[16px]">
-                                <p className="text-[15px] text-text-primary">
-                                    {certificate.status.note.text}
-                                </p>
-                                <p className="text-[13px] text-text-secondary mt-[8px]">
-                                    {certificate.status.note.date} | {certificate.status.note.author}
-                                </p>
-                            </div>
+                            <Chat chatId={certificate.id} initialMessage={certificate.status.note.text} />
                         </div>
                     </div>
 

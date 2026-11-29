@@ -53,7 +53,7 @@ export default function InfoCard({ infoCard, onSave }: InfoCardComponentProps) {
     };
 
     return (
-        <div className="bg-bg-card rounded-[10px] pb-[20px] lg:pb-[63px] min-w-0 w-full">
+        <div className="bg-bg-card rounded-[10px] pb-[20px] lg:pb-[63px] w-full min-w-[479px]">
             <header className="flex justify-between items-center gap-[12px] pt-[14px] lg:pt-[20px] px-[14px] lg:pl-[20px] lg:pr-[30px] mb-[16px] lg:mb-[30px]">
                 <p className="text-[16px] sm:text-[18px] lg:text-[22px] font-bold break-words min-w-0">
                     {title}
@@ -63,7 +63,7 @@ export default function InfoCard({ infoCard, onSave }: InfoCardComponentProps) {
                         <button
                             type="button"
                             onClick={startEditing}
-                            aria-label="Редактировать"
+                            aria-label="Edit"
                         >
                             <EditIcon className="cursor-pointer" />
                         </button>
