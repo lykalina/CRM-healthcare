@@ -1,7 +1,7 @@
 import { api } from './api';
 import type {InfoCardProps} from "../shared/components/InfoCard/InfoCard.tsx";
 import type {TabItem} from "../shared/components/Tabs/Tabs.tsx";
-import type {TableColumn, TableRow} from "../shared/components/Section/Section.tsx";
+import type {TableColumn, TableRow} from "../shared/components/Section/useSectionViewModel.ts";
 
 export interface CustomerListItem {
     id: number;
