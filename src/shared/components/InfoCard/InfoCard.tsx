@@ -24,6 +24,7 @@ export default function InfoCard({ infoCard, onSave }: InfoCardComponentProps) {
         rows,
         isEditing,
         editedValues,
+        showError,
         startEditing,
         cancelEditing,
         saveEditing,
@@ -31,18 +32,14 @@ export default function InfoCard({ infoCard, onSave }: InfoCardComponentProps) {
     } = useInfoCardViewModel(infoCard, onSave);
 
     return (
-        <div className="bg-bg-card rounded-[10px] pb-[20px] lg:pb-[63px] w-full lg-min-w-[479px]">
+        <div className="bg-bg-card rounded-[10px] pb-[20px] lg:pb-[63px] w-full lg:min-w-[479px]">
             <header className="flex justify-between items-center gap-[12px] pt-[14px] lg:pt-[20px] px-[14px] lg:pl-[20px] lg:pr-[30px] mb-[16px] lg:mb-[30px]">
                 <p className="text-[16px] sm:text-[18px] lg:text-[22px] font-bold break-words min-w-0">
                     {title}
                 </p>
                 <div className="flex gap-2 shrink-0">
                     {!isEditing ? (
-                        <button
-                            type="button"
-                            onClick={startEditing}
-                            aria-label="Edit"
-                        >
+                        <button type="button" onClick={startEditing} aria-label="Edit">
                             <EditIcon className="cursor-pointer" />
                         </button>
                     ) : (
@@ -53,6 +50,12 @@ export default function InfoCard({ infoCard, onSave }: InfoCardComponentProps) {
                     )}
                 </div>
             </header>
+
+            {showError && (
+                <p className="px-[14px] lg:px-[20px] mb-[14px] text-red-500 text-[13px]">
+                    Please fill in all fields
+                </p>
+            )}
 
             {rows.length > 0 && (
                 <div className="px-[14px] lg:px-[20px] overflow-y-auto max-h-[301px]">
