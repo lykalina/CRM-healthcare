@@ -1,8 +1,8 @@
 import { useSidebarViewModel } from './useSidebarViewModel';
-import SettingsIcon from "../../icons/SettingsIcon/SettingsIcon";
-import HelpIcon from "../../icons/HelpIcon/HelpIcon";
-import IconButton from "../IconButton/IconButton.tsx";
-import AvatarButton from "../AvatarButton/AvatarButton.tsx";
+import SettingsIcon from '../../icons/SettingsIcon/SettingsIcon';
+import HelpIcon from '../../icons/HelpIcon/HelpIcon';
+import IconButton from '../IconButton/IconButton';
+import AvatarButton from '../AvatarButton/AvatarButton';
 
 export default function Sidebar() {
     const {
@@ -10,7 +10,7 @@ export default function Sidebar() {
         isLoading,
         isError,
         activePopover,
-        togglePopover,
+        handleToggle,
         containerRef,
     } = useSidebarViewModel();
 
@@ -31,7 +31,7 @@ export default function Sidebar() {
                     isOnline={user?.isOnline}
                     isLoading={isLoading}
                     isError={isError}
-                    onClick={() => togglePopover('profile')}
+                    onClick={handleToggle('profile')}
                 />
 
                 {activePopover === 'profile' && user && (
@@ -48,7 +48,7 @@ export default function Sidebar() {
 
             <div className="relative lg:mt-[69px]">
                 <IconButton
-                    onClick={() => togglePopover('settings')}
+                    onClick={handleToggle('settings')}
                     ariaLabel="Настройки"
                 >
                     <SettingsIcon className="text-bg-icon w-[24px] h-[26px] lg:w-[29px] lg:h-[31px]" />
@@ -63,7 +63,7 @@ export default function Sidebar() {
 
             <div className="relative lg:mt-[39px]">
                 <IconButton
-                    onClick={() => togglePopover('help')}
+                    onClick={handleToggle('help')}
                     ariaLabel="Help"
                 >
                     <HelpIcon className="text-bg-icon w-[24px] h-[24px] lg:w-[29px] lg:h-[29px]" />

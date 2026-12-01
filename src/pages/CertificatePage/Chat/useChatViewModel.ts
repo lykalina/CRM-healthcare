@@ -7,7 +7,7 @@ export interface ChatMessage {
     date: string;
 }
 
-const WS_URL = 'wss://ws.ifelse.io';
+const WS_URL = import.meta.env.VITE_WS_URL as string;
 
 function getStorageKey(chatId: string) {
     return `crm-chat-${chatId}`;

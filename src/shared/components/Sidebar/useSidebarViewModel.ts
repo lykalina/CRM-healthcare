@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import {useGetCurrentUserQuery} from "../../../services/userApi.ts";
+import { useGetCurrentUserQuery } from '../../../services/userApi';
 
 type PopoverType = 'profile' | 'settings' | 'help' | null;
 
@@ -21,7 +21,18 @@ export function useSidebarViewModel() {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [activePopover]);
 
-    const togglePopover = (type: Exclude<PopoverType, null>) => {
+    useEffect(() => {
+        if (!activePopover) return;
+
+        const handleEsc = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setActivePopover(null);
+        };
+
+        document.addEventListener('keydown', handleEsc);
+        return () => document.removeEventListener('keydown', handleEsc);
+    }, [activePopover]);
+
+    const handleToggle = (type: Exclude<PopoverType, null>) => () => {
         setActivePopover((prev) => (prev === type ? null : type));
     };
 
@@ -30,8 +41,7 @@ export function useSidebarViewModel() {
         isLoading,
         isError,
         activePopover,
-        togglePopover,
-        closePopover: () => setActivePopover(null),
+        handleToggle,
         containerRef,
     };
 }

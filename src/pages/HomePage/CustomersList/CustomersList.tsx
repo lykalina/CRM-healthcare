@@ -1,23 +1,14 @@
-import type { CustomerListItem } from '../../../services/customerApi';
 import Button from '../../../shared/components/Button/Button';
+import { useCustomersListViewModel } from './useCustomersListViewModel';
 
 interface CustomersListProps {
-    customers: CustomerListItem[];
-    isLoading: boolean;
-    isError: boolean;
-    isEmpty: boolean;
-    onRetry: () => void;
     onShow: (id: number) => void;
 }
 
-export default function CustomersList({
-                                          customers,
-                                          isLoading,
-                                          isError,
-                                          isEmpty,
-                                          onRetry,
-                                          onShow,
-                                      }: CustomersListProps) {
+export default function CustomersList({ onShow }: CustomersListProps) {
+    const { customers, isLoading, isError, isEmpty, refetch, handleShow } =
+        useCustomersListViewModel(onShow);
+
     if (isLoading) {
         return <p className="mt-[24px] lg:mt-[30px]">Loading...</p>;
     }
@@ -26,7 +17,7 @@ export default function CustomersList({
         return (
             <div className="mt-[24px] lg:mt-[30px]">
                 <p>Failed to load customers</p>
-                <Button title="Retry" onClick={onRetry} className="mt-[10px]" />
+                <Button title="Retry" onClick={refetch} className="mt-[10px]" />
             </div>
         );
     }
@@ -47,7 +38,7 @@ export default function CustomersList({
                     </span>
                     <Button
                         title="Show information"
-                        onClick={() => onShow(customer.id)}
+                        onClick={handleShow(customer.id)}
                         className="self-start sm:self-auto shrink-0"
                     />
                 </div>

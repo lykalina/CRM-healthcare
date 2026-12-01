@@ -1,5 +1,6 @@
 import SmallArrowIcon from '../../icons/SmallArrowIcon/SmallArrowIcon';
 import { useDropdownButtonViewModel } from './useDropdownButtonViewModel';
+import DropdownMenu from "./DropdownMenu/DropdownMenu.tsx";
 
 type ButtonVariant = 'primary' | 'secondary';
 
@@ -51,31 +52,11 @@ export default function DropdownButton({
             </button>
 
             {isOpen && (
-                <div
-                    role="menu"
-                    className="absolute top-full left-0 mt-[6px] min-w-full bg-bg-card rounded-[10px] shadow-lg p-[6px] z-50"
-                >
-                    {items.length > 0 ? (
-                        <ul>
-                            {items.map((item) => (
-                                <li key={item.id} role="none">
-                                    <button
-                                        type="button"
-                                        role="menuitem"
-                                        onClick={() => handleItemClick(item)}
-                                        className="w-full text-left px-[12px] py-[8px] rounded-[6px] text-[15px] text-text-primary hover:bg-bg-primary cursor-pointer whitespace-nowrap"
-                                    >
-                                        {item.label}
-                                    </button>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <p className="px-[12px] py-[8px] text-[14px] text-font-primary whitespace-nowrap">
-                            Here should be {title.toLowerCase()}
-                        </p>
-                    )}
-                </div>
+                <DropdownMenu
+                    items={items}
+                    emptyText={`Here should be ${title.toLowerCase()}`}
+                    onItemClick={handleItemClick}
+                />
             )}
         </div>
     );

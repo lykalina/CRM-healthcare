@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import type { InfoCardProps, InfoCardRow } from '../../../shared/components/InfoCard/InfoCard';
-import {useGetCertificateQuery} from "../certificatesApi.ts";
+import { useGetCertificateQuery } from '../certificatesApi';
 
 function getStorageKey(certificateId: string) {
     return `crm-certificate-${certificateId}-info`;
@@ -30,7 +31,11 @@ function applyOverrides(
     return { ...card, rows: overrides };
 }
 
-export function useCertificateDetailViewModel(certificateId: string) {
+export function useCertificateDetailViewModel() {
+    const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
+    const certificateId = id ?? '';
+
     const { data, isLoading, isError, refetch } = useGetCertificateQuery(certificateId, {
         skip: !certificateId,
     });
@@ -40,7 +45,6 @@ export function useCertificateDetailViewModel(certificateId: string) {
 
     useEffect(() => {
         if (!data) return;
-
         const overrides = readRows(certificateId);
         setInfoCard(applyOverrides(data.info, overrides));
     }, [data, certificateId]);
@@ -50,18 +54,28 @@ export function useCertificateDetailViewModel(certificateId: string) {
         writeRows(certificateId, rows);
     };
 
+    const handleClose = () => {
+        navigate('/certificates');
+    };
+
+    const handleTabChange = (tabId: string) => () => {
+        setActiveDetailTab(tabId);
+    };
+
     const activeTabData = data?.details?.tabs.find((t) => t.id === activeDetailTab);
     const activeSections = activeTabData?.sections ?? [];
 
     return {
+        certificateId,
         certificate: data,
         infoCard: infoCard ?? data?.info,
         isLoading,
         isError,
         refetch,
         activeDetailTab,
-        setActiveDetailTab,
         activeSections,
         handleSaveInfo,
+        handleClose,
+        handleTabChange,
     };
 }

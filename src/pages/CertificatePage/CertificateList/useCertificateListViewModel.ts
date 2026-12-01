@@ -1,8 +1,12 @@
-import {useGetCertificatesQuery} from "../certificatesApi.ts";
+import { useGetCertificatesQuery } from '../certificatesApi';
 
-export function useCertificateListViewModel() {
+export function useCertificateListViewModel(onShow: (id: string) => void) {
     const { data, isLoading, isError, refetch } = useGetCertificatesQuery();
     const isEmpty = !isLoading && !isError && (data?.length ?? 0) === 0;
+
+    const handleShow = (id: string) => () => {
+        onShow(id);
+    };
 
     return {
         certificates: data ?? [],
@@ -10,5 +14,6 @@ export function useCertificateListViewModel() {
         isError,
         isEmpty,
         refetch,
+        handleShow,
     };
 }

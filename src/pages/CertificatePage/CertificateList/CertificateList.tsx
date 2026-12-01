@@ -1,32 +1,25 @@
 import Button from '../../../shared/components/Button/Button';
-import type {CertificateListItem} from "../certificatesApi.ts";
+import { useCertificateListViewModel } from './useCertificateListViewModel';
 
 interface CertificateListProps {
-    certificates: CertificateListItem[];
-    isLoading: boolean;
-    isError: boolean;
-    isEmpty: boolean;
-    onRetry: () => void;
     onShow: (id: string) => void;
 }
 
-export default function CertificateList({
-                                            certificates,
-                                            isLoading,
-                                            isError,
-                                            isEmpty,
-                                            onRetry,
-                                            onShow,
-                                        }: CertificateListProps) {
+export default function CertificateList({ onShow }: CertificateListProps) {
+    const { certificates, isLoading, isError, isEmpty, refetch, handleShow } =
+        useCertificateListViewModel(onShow);
+
     if (isLoading) return <p className="mt-[24px] lg:mt-[30px]">Loading...</p>;
+
     if (isError) {
         return (
             <div className="mt-[24px] lg:mt-[30px]">
                 <p>Failed to load certificates</p>
-                <Button title="Retry" onClick={onRetry} className="mt-[10px]" />
+                <Button title="Retry" onClick={refetch} className="mt-[10px]" />
             </div>
         );
     }
+
     if (isEmpty) return <p className="mt-[24px] lg:mt-[30px]">No certificates</p>;
 
     return (
@@ -41,7 +34,7 @@ export default function CertificateList({
                     </span>
                     <Button
                         title="Show information"
-                        onClick={() => onShow(cert.id)}
+                        onClick={handleShow(cert.id)}
                         className="self-start sm:self-auto shrink-0"
                     />
                 </div>

@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useCollapsibleSectionViewModel } from './useCollapsibleSectionViewModel';
 
 interface CollapsibleSectionProps {
     title: string;
@@ -13,13 +14,13 @@ export default function CollapsibleSection({
                                                defaultOpen = false,
                                                className = '',
                                            }: CollapsibleSectionProps) {
-    const [isOpen, setIsOpen] = useState(defaultOpen);
+    const { isOpen, toggle } = useCollapsibleSectionViewModel(defaultOpen);
 
     return (
         <div className={className}>
             <button
                 type="button"
-                onClick={() => setIsOpen((v) => !v)}
+                onClick={toggle}
                 aria-expanded={isOpen}
                 className="flex items-center gap-[8px] w-full text-left cursor-pointer"
             >

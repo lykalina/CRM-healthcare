@@ -6,6 +6,7 @@ import StatCardsGrid from "../../shared/components/StatCardsGrid/StatCardsGrid.t
 import {useDashboardStatsViewModel} from "./useDashboardStatsViewModel.ts";
 import LostOpportunity from "../../shared/components/LostOpportunity/LostOpportunity.tsx";
 import SalesByRegion from "../../shared/components/SalesByRegion/SalesByRegion.tsx";
+import PageHeader from "../../shared/components/PageHeader/PageHeader.tsx";
 
 export default function DashboardPage() {
     const lineChart = useLineChartViewModel();
@@ -14,14 +15,13 @@ export default function DashboardPage() {
 
     return (
         <div className="pb-[31px] pt-[80px] lg:pt-0">
-            <header className="rounded-[10px] pt-[20px] lg:pt-[44px] pb-[28px] pl-[20px] bg-bg-card font-semibold text-[30px] text-font-accent">
-                <h1>Dashboard</h1>
-                <DropdownButton
-                    title="Actions"
-                    variant="primary"
-                    items={[]}
-                />
-            </header>
+            <PageHeader
+                title="Dashboard"
+                withCard
+                actions={
+                    <DropdownButton title="Actions" variant="primary" items={[]} />
+                }
+            />
             <main className="mt-[20px] lg:mt-[35px] flex flex-col lg:flex-row gap-[20px] lg:gap-[32px]">
                 <div className="flex flex-col gap-[16px] flex-1 min-w-0">
                     {lineChart.isLoading && <p>Loading...</p>}
