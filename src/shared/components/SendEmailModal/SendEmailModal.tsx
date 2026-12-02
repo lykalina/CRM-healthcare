@@ -10,7 +10,7 @@ interface SendEmailModalProps {
 }
 
 export default function SendEmailModal({ isOpen, onClose, initialTo, initialFrom }: SendEmailModalProps) {
-    const vm = useSendEmailViewModel(initialTo, initialFrom);
+    const vm = useSendEmailViewModel(initialTo, initialFrom, isOpen);
 
     const handleSend = () => {
         vm.handleSend(onClose);

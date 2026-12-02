@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 
-export function useSendEmailViewModel(initialTo: string, initialFrom: string) {
+export function useSendEmailViewModel(
+    initialTo: string,
+    initialFrom: string,
+    isOpen: boolean
+) {
     const [to, setTo] = useState(initialTo);
     const [from, setFrom] = useState(initialFrom);
     const [message, setMessage] = useState('');
@@ -12,7 +16,17 @@ export function useSendEmailViewModel(initialTo: string, initialFrom: string) {
         setFrom(initialFrom);
     }, [initialTo, initialFrom]);
 
-    const isValid = to.trim() !== '' && from.trim() !== '' && message.trim() !== '';
+    useEffect(() => {
+        if (!isOpen) {
+            setMessage('');
+            setShowError(false);
+        }
+    }, [isOpen]);
+
+    const isValid =
+        to.trim() !== '' &&
+        from.trim() !== '' &&
+        message.trim() !== '';
 
     const handleSend = async (onSent?: () => void) => {
         if (!isValid) {
@@ -21,6 +35,7 @@ export function useSendEmailViewModel(initialTo: string, initialFrom: string) {
         }
 
         setIsSending(true);
+
         try {
             await new Promise((r) => setTimeout(r, 500));
             onSent?.();
@@ -30,9 +45,15 @@ export function useSendEmailViewModel(initialTo: string, initialFrom: string) {
     };
 
     return {
-        to, from, message,
-        setTo, setFrom, setMessage,
-        showError, isValid, isSending,
+        to,
+        from,
+        message,
+        setTo,
+        setFrom,
+        setMessage,
+        showError,
+        isValid,
+        isSending,
         handleSend,
     };
 }
