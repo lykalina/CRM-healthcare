@@ -107,7 +107,7 @@ export default function Section({
                                                     type="button"
                                                     onClick={getDeleteRowHandler(row.id)}
                                                     aria-label="Delete row"
-                                                    className="text-red-500 px-[8px]"
+                                                    className="text-red-500 px-[8px] cursor-pointer"
                                                 >
                                                     ✕
                                                 </button>

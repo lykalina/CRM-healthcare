@@ -90,8 +90,10 @@ function isValidValue(value: string, type?: ColumnType): boolean {
     if (value.trim() === '') return false;
 
     if (type === 'number') {
+        if (/^0\d/.test(value)) return false;
+        if (/^\./.test(value)) return false;
+        if (/\.$/.test(value)) return false;
         const number = Number(value);
-
         return Number.isFinite(number) && number >= 0;
     }
 
@@ -210,24 +212,21 @@ export function useSectionViewModel(
         if (showError) setShowError(false);
     };
 
-    const getDraftInputHandler = (
-        key: string
-    ): ChangeEventHandler<HTMLInputElement> => {
+    const getDraftInputHandler = (key: string): ChangeEventHandler<HTMLInputElement> => {
         return (event) => {
             const value = event.currentTarget.value;
             const column = activeTabInfo?.columns.find((col) => col.key === key);
 
-            if (column?.type === 'number' && value.startsWith('-')) {
-                return;
+            if (column?.type === 'number') {
+                if (value.startsWith('-')) return;
+                if (/^0\d/.test(value)) return;
             }
 
             handleDraftChange(key, value);
         };
     };
 
-    const getDraftInputKeyDownHandler = (
-        type?: ColumnType
-    ): KeyboardEventHandler<HTMLInputElement> => {
+    const getDraftInputKeyDownHandler = (type?: ColumnType): KeyboardEventHandler<HTMLInputElement> => {
         return (event) => {
             if (
                 type === 'number' &&
@@ -377,34 +376,27 @@ export function useSectionViewModel(
         if (showError) setShowError(false);
     };
 
-    const getEditRowChangeHandler = (
-        rowId: string,
-        key: string
-    ): ChangeEventHandler<HTMLInputElement> => {
+    const getEditRowChangeHandler = (rowId: string, key: string): ChangeEventHandler<HTMLInputElement> => {
         return (event) => {
             const value = event.currentTarget.value;
             const column = activeTabInfo?.columns.find((col) => col.key === key);
 
-            if (column?.type === 'number' && value.startsWith('-')) {
-                return;
+            if (column?.type === 'number') {
+                if (value.startsWith('-')) return;
+                if (/^0\d/.test(value)) return;
             }
 
             handleEditRowChange(rowId, key, value);
         };
     };
 
-    const getEditRowSelectHandler = (
-        rowId: string,
-        key: string
-    ): ChangeEventHandler<HTMLSelectElement> => {
+    const getEditRowSelectHandler = (rowId: string, key: string): ChangeEventHandler<HTMLSelectElement> => {
         return (event) => {
             handleEditRowChange(rowId, key, event.currentTarget.value);
         };
     };
 
-    const getEditRowKeyDownHandler = (
-        type?: ColumnType
-    ): KeyboardEventHandler<HTMLInputElement> => {
+    const getEditRowKeyDownHandler = (type?: ColumnType): KeyboardEventHandler<HTMLInputElement> => {
         return (event) => {
             if (
                 type === 'number' &&
