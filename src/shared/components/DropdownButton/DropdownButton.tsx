@@ -41,7 +41,7 @@ export default function DropdownButton({
                 disabled={disabled}
                 aria-haspopup="menu"
                 aria-expanded={isOpen}
-                className={`flex items-center justify-center gap-[8px] p-[10px] rounded-[10px] font-semibold text-[16px] lg:text-[20px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${variantClasses[variant]}`}
+                className={`flex items-center justify-center gap-[8px] px-[10px] py-[6px] rounded-[10px] font-semibold text-[16px] lg:text-[20px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${variantClasses[variant]}`}
             >
                 <span>{title}</span>
                 <SmallArrowIcon

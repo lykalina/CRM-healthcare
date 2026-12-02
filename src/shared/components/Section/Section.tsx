@@ -7,6 +7,7 @@ import {
     useSectionViewModel,
     type InfoProps,
     type SectionMode,
+    type SectionSaveMode,
 } from './useSectionViewModel';
 import type { TabItem } from '../Tabs/Tabs';
 
@@ -15,6 +16,9 @@ interface SectionProps {
     tabs: TabItem[];
     info: InfoProps[];
     customerId: string;
+    storageId?: string;
+    saveMode?: SectionSaveMode;
+    onInfoChange?: (info: InfoProps[]) => void;
 }
 
 export default function Section({
@@ -22,6 +26,9 @@ export default function Section({
                                     tabs,
                                     info,
                                     customerId,
+                                    storageId,
+                                    saveMode = 'local',
+                                    onInfoChange,
                                 }: SectionProps) {
     const {
         sectionTabs,
@@ -43,7 +50,13 @@ export default function Section({
         getEditRowChangeHandler,
         getEditRowSelectHandler,
         getEditRowKeyDownHandler,
-    } = useSectionViewModel(tabs, info, customerId);
+    } = useSectionViewModel(
+        tabs,
+        info,
+        storageId ?? customerId,
+        onInfoChange,
+        saveMode
+    );
 
     return (
         <section className="flex flex-col">
@@ -58,16 +71,11 @@ export default function Section({
             <div className="bg-bg-card rounded-[10px] pb-[20px] lg:pb-[30px] min-w-0 w-full">
                 <header className="bg-bg-secondary rounded-[10px] text-bg-card p-[12px] lg:p-[17px] font-semibold text-[16px] sm:text-[20px] lg:text-[30px] flex items-center gap-[10px] lg:gap-[14px]">
                     <SectionIcon />
-                    <span className="break-words min-w-0">
-                        {title}
-                    </span>
+                    <span className="break-words min-w-0">{title}</span>
                 </header>
 
                 <div className="mt-[16px] lg:mt-[30px]">
-                    <Tabs
-                        tabs={sectionTabs}
-                        onSelect={handleSelectTab}
-                    />
+                    <Tabs tabs={sectionTabs} onSelect={handleSelectTab} />
 
                     {(!activeTabInfo || activeTabInfo.data.length === 0) && (
                         <p className="px-[14px] lg:pl-[20px] mt-[16px] lg:mt-[20px]">
@@ -80,9 +88,7 @@ export default function Section({
                             <table className="w-full border-collapse text-[12px] sm:text-[14px] lg:text-[16px] min-w-[700px]">
                                 <thead>
                                 <tr className="bg-bg-card">
-                                    {mode === 'delete' && (
-                                        <th className="w-[40px]" />
-                                    )}
+                                    {mode === 'delete' && <th className="w-[40px]" />}
 
                                     {activeTabInfo.columns.map((col) => (
                                         <th
@@ -97,10 +103,7 @@ export default function Section({
 
                                 <tbody>
                                 {activeTabInfo.data.map((row) => (
-                                    <tr
-                                        key={row.id}
-                                        className="bg-bg-card"
-                                    >
+                                    <tr key={row.id} className="bg-bg-card">
                                         {mode === 'delete' && (
                                             <td className="border border-bg-border text-center">
                                                 <button
@@ -127,24 +130,14 @@ export default function Section({
                                                                 row.values[col.key] ??
                                                                 ''
                                                             }
-                                                            onChange={getEditRowSelectHandler(
-                                                                row.id,
-                                                                col.key
-                                                            )}
+                                                            onChange={getEditRowSelectHandler(row.id, col.key)}
                                                             className="w-full bg-transparent outline-none text-text-secondary"
                                                         >
-                                                            <option
-                                                                value=""
-                                                                disabled
-                                                            >
+                                                            <option value="" disabled>
                                                                 {col.placeholder}
                                                             </option>
-
                                                             {col.options?.map((opt) => (
-                                                                <option
-                                                                    key={opt}
-                                                                    value={opt}
-                                                                >
+                                                                <option key={opt} value={opt}>
                                                                     {opt}
                                                                 </option>
                                                             ))}
@@ -165,10 +158,7 @@ export default function Section({
                                                                 row.values[col.key] ??
                                                                 ''
                                                             }
-                                                            onChange={getEditRowChangeHandler(
-                                                                row.id,
-                                                                col.key
-                                                            )}
+                                                            onChange={getEditRowChangeHandler(row.id, col.key)}
                                                             onKeyDown={getEditRowKeyDownHandler(col.type)}
                                                             className="w-full bg-transparent outline-none"
                                                         />
@@ -194,18 +184,11 @@ export default function Section({
                                                         onChange={getDraftSelectHandler(col.key)}
                                                         className="w-full px-[10px] lg:px-[14px] py-[8px] lg:py-[10px] bg-transparent outline-none text-text-secondary"
                                                     >
-                                                        <option
-                                                            value=""
-                                                            disabled
-                                                        >
+                                                        <option value="" disabled>
                                                             {col.placeholder}
                                                         </option>
-
                                                         {col.options?.map((opt) => (
-                                                            <option
-                                                                key={opt}
-                                                                value={opt}
-                                                            >
+                                                            <option key={opt} value={opt}>
                                                                 {opt}
                                                             </option>
                                                         ))}

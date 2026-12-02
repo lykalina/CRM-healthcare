@@ -14,6 +14,7 @@ export interface InfoProps {
 
 export type ColumnType = 'text' | 'date' | 'number' | 'select';
 export type SectionMode = 'add' | 'delete' | 'change';
+export type SectionSaveMode = 'local' | 'external';
 
 export interface TableColumn {
     key: string;
@@ -30,7 +31,6 @@ export interface TableRow {
 
 function ensureSelected(tabs: TabItem[], defaultId?: string): TabItem[] {
     if (tabs.length === 0) return tabs;
-
     if (tabs.some((tab) => tab.selected)) return tabs;
 
     const targetId =
@@ -93,7 +93,9 @@ function isValidValue(value: string, type?: ColumnType): boolean {
         if (/^0\d/.test(value)) return false;
         if (/^\./.test(value)) return false;
         if (/\.$/.test(value)) return false;
+
         const number = Number(value);
+
         return Number.isFinite(number) && number >= 0;
     }
 
@@ -146,24 +148,23 @@ const MODE_LABELS: Record<SectionMode, string> = {
 export function useSectionViewModel(
     tabs: TabItem[],
     info: InfoProps[],
-    customerId: string
+    customerId: string,
+    onInfoChange?: (info: InfoProps[]) => void,
+    saveMode: SectionSaveMode = 'local'
 ) {
     const [sectionTabs, setSectionTabs] = useState<TabItem[]>(() =>
         ensureSelected(tabs, 'order')
     );
 
     const [localInfo, setLocalInfo] = useState<InfoProps[]>(() =>
-        applyOverrides(info, customerId)
+        saveMode === 'local' ? applyOverrides(info, customerId) : info
     );
 
     const [mode, setMode] = useState<SectionMode>('add');
-
     const [draftRow, setDraftRow] = useState<Record<string, string>>({});
-
     const [editedRows, setEditedRows] = useState<
         Record<string, Record<string, string>>
     >({});
-
     const [showError, setShowError] = useState(false);
 
     useEffect(() => {
@@ -171,8 +172,12 @@ export function useSectionViewModel(
     }, [tabs]);
 
     useEffect(() => {
-        setLocalInfo(applyOverrides(info, customerId));
-    }, [info, customerId]);
+        setLocalInfo(
+            saveMode === 'local'
+                ? applyOverrides(info, customerId)
+                : info
+        );
+    }, [info, customerId, saveMode]);
 
     const activeTabInfo = localInfo.find(
         (item) =>
@@ -212,7 +217,9 @@ export function useSectionViewModel(
         if (showError) setShowError(false);
     };
 
-    const getDraftInputHandler = (key: string): ChangeEventHandler<HTMLInputElement> => {
+    const getDraftInputHandler = (
+        key: string
+    ): ChangeEventHandler<HTMLInputElement> => {
         return (event) => {
             const value = event.currentTarget.value;
             const column = activeTabInfo?.columns.find((col) => col.key === key);
@@ -226,7 +233,9 @@ export function useSectionViewModel(
         };
     };
 
-    const getDraftInputKeyDownHandler = (type?: ColumnType): KeyboardEventHandler<HTMLInputElement> => {
+    const getDraftInputKeyDownHandler = (
+        type?: ColumnType
+    ): KeyboardEventHandler<HTMLInputElement> => {
         return (event) => {
             if (
                 type === 'number' &&
@@ -264,29 +273,28 @@ export function useSectionViewModel(
             values: { ...draftRow },
         };
 
-        setLocalInfo((prev) =>
-            prev.map((item) =>
-                item.tab === activeTabInfo.tab
-                    ? {
-                        ...item,
-                        data: [...item.data, newRow],
-                    }
-                    : item
-            )
+        const nextInfo = localInfo.map((item) =>
+            item.tab === activeTabInfo.tab
+                ? {
+                    ...item,
+                    data: [...item.data, newRow],
+                }
+                : item
         );
 
-        const added = readRows(
-            customerId,
-            activeTabInfo.tab,
-            'added'
-        );
+        setLocalInfo(nextInfo);
+        onInfoChange?.(nextInfo);
 
-        writeRows(
-            customerId,
-            activeTabInfo.tab,
-            'added',
-            [...added, newRow]
-        );
+        if (saveMode === 'local') {
+            const added = readRows(customerId, activeTabInfo.tab, 'added');
+
+            writeRows(
+                customerId,
+                activeTabInfo.tab,
+                'added',
+                [...added, newRow]
+            );
+        }
 
         setDraftRow({});
         setShowError(false);
@@ -295,59 +303,49 @@ export function useSectionViewModel(
     const handleDeleteRow = (rowId: string) => {
         if (!activeTabInfo) return;
 
-        setLocalInfo((prev) =>
-            prev.map((item) =>
-                item.tab === activeTabInfo.tab
-                    ? {
-                        ...item,
-                        data: item.data.filter((row) => row.id !== rowId),
-                    }
-                    : item
-            )
+        const nextInfo = localInfo.map((item) =>
+            item.tab === activeTabInfo.tab
+                ? {
+                    ...item,
+                    data: item.data.filter((row) => row.id !== rowId),
+                }
+                : item
         );
 
-        const added = readRows(
-            customerId,
-            activeTabInfo.tab,
-            'added'
-        );
+        setLocalInfo(nextInfo);
+        onInfoChange?.(nextInfo);
 
-        const changed = readRows(
-            customerId,
-            activeTabInfo.tab,
-            'changed'
-        );
+        if (saveMode === 'local') {
+            const added = readRows(customerId, activeTabInfo.tab, 'added');
+            const changed = readRows(customerId, activeTabInfo.tab, 'changed');
 
-        if (added.some((row) => row.id === rowId)) {
-            writeRows(
-                customerId,
-                activeTabInfo.tab,
-                'added',
-                added.filter((row) => row.id !== rowId)
-            );
-        } else {
-            const deleted = readRows(
-                customerId,
-                activeTabInfo.tab,
-                'deleted'
-            );
-
-            if (!deleted.some((row) => row.id === rowId)) {
+            if (added.some((row) => row.id === rowId)) {
                 writeRows(
                     customerId,
                     activeTabInfo.tab,
-                    'deleted',
-                    [...deleted, { id: rowId, values: {} }]
+                    'added',
+                    added.filter((row) => row.id !== rowId)
                 );
-            }
-        }
+            } else {
+                const deleted = readRows(customerId, activeTabInfo.tab, 'deleted');
 
-        writeRows(
-            customerId,
-            activeTabInfo.tab,
-            'changed',
-            changed.filter((row) => row.id !== rowId)
-        );
+                if (!deleted.some((row) => row.id === rowId)) {
+                    writeRows(
+                        customerId,
+                        activeTabInfo.tab,
+                        'deleted',
+                        [...deleted, { id: rowId, values: {} }]
+                    );
+                }
+            }
+
+            writeRows(
+                customerId,
+                activeTabInfo.tab,
+                'changed',
+                changed.filter((row) => row.id !== rowId)
+            );
+        }
 
         setEditedRows((prev) => {
             const next = { ...prev };
@@ -376,7 +374,10 @@ export function useSectionViewModel(
         if (showError) setShowError(false);
     };
 
-    const getEditRowChangeHandler = (rowId: string, key: string): ChangeEventHandler<HTMLInputElement> => {
+    const getEditRowChangeHandler = (
+        rowId: string,
+        key: string
+    ): ChangeEventHandler<HTMLInputElement> => {
         return (event) => {
             const value = event.currentTarget.value;
             const column = activeTabInfo?.columns.find((col) => col.key === key);
@@ -390,13 +391,18 @@ export function useSectionViewModel(
         };
     };
 
-    const getEditRowSelectHandler = (rowId: string, key: string): ChangeEventHandler<HTMLSelectElement> => {
+    const getEditRowSelectHandler = (
+        rowId: string,
+        key: string
+    ): ChangeEventHandler<HTMLSelectElement> => {
         return (event) => {
             handleEditRowChange(rowId, key, event.currentTarget.value);
         };
     };
 
-    const getEditRowKeyDownHandler = (type?: ColumnType): KeyboardEventHandler<HTMLInputElement> => {
+    const getEditRowKeyDownHandler = (
+        type?: ColumnType
+    ): KeyboardEventHandler<HTMLInputElement> => {
         return (event) => {
             if (
                 type === 'number' &&
@@ -430,89 +436,83 @@ export function useSectionViewModel(
             }
         }
 
-        setLocalInfo((prev) =>
-            prev.map((item) => {
-                if (item.tab !== activeTabInfo.tab) return item;
+        const nextInfo = localInfo.map((item) => {
+            if (item.tab !== activeTabInfo.tab) return item;
 
-                return {
-                    ...item,
-                    data: item.data.map((row) => {
-                        const edits = editedRows[row.id];
+            return {
+                ...item,
+                data: item.data.map((row) => {
+                    const edits = editedRows[row.id];
 
-                        return edits
-                            ? {
-                                ...row,
-                                values: {
-                                    ...row.values,
-                                    ...edits,
-                                },
-                            }
-                            : row;
-                    }),
-                };
-            })
-        );
+                    return edits
+                        ? {
+                            ...row,
+                            values: {
+                                ...row.values,
+                                ...edits,
+                            },
+                        }
+                        : row;
+                }),
+            };
+        });
 
-        const changed = readRows(
-            customerId,
-            activeTabInfo.tab,
-            'changed'
-        );
+        setLocalInfo(nextInfo);
+        onInfoChange?.(nextInfo);
 
-        const added = readRows(
-            customerId,
-            activeTabInfo.tab,
-            'added'
-        );
+        if (saveMode === 'local') {
+            const changed = readRows(customerId, activeTabInfo.tab, 'changed');
+            const added = readRows(customerId, activeTabInfo.tab, 'added');
 
-        const changedMap = new Map(
-            changed.map((row) => [row.id, row])
-        );
+            const changedMap = new Map(
+                changed.map((row) => [row.id, row])
+            );
 
-        const addedMap = new Map(
-            added.map((row) => [row.id, row])
-        );
+            const addedMap = new Map(
+                added.map((row) => [row.id, row])
+            );
 
-        Object.entries(editedRows).forEach(([rowId, edits]) => {
-            const addedRow = addedMap.get(rowId);
+            Object.entries(editedRows).forEach(([rowId, edits]) => {
+                const addedRow = addedMap.get(rowId);
 
-            if (addedRow) {
-                addedMap.set(rowId, {
-                    ...addedRow,
+                if (addedRow) {
+                    addedMap.set(rowId, {
+                        ...addedRow,
+                        values: {
+                            ...addedRow.values,
+                            ...edits,
+                        },
+                    });
+
+                    changedMap.delete(rowId);
+                    return;
+                }
+
+                const existing = changedMap.get(rowId);
+
+                changedMap.set(rowId, {
+                    id: rowId,
                     values: {
-                        ...addedRow.values,
+                        ...(existing?.values ?? {}),
                         ...edits,
                     },
                 });
-
-                changedMap.delete(rowId);
-                return;
-            }
-
-            const existing = changedMap.get(rowId);
-
-            changedMap.set(rowId, {
-                id: rowId,
-                values: {
-                    ...(existing?.values ?? {}),
-                    ...edits,
-                },
             });
-        });
 
-        writeRows(
-            customerId,
-            activeTabInfo.tab,
-            'changed',
-            Array.from(changedMap.values())
-        );
+            writeRows(
+                customerId,
+                activeTabInfo.tab,
+                'changed',
+                Array.from(changedMap.values())
+            );
 
-        writeRows(
-            customerId,
-            activeTabInfo.tab,
-            'added',
-            Array.from(addedMap.values())
-        );
+            writeRows(
+                customerId,
+                activeTabInfo.tab,
+                'added',
+                Array.from(addedMap.values())
+            );
+        }
 
         setEditedRows({});
         setShowError(false);

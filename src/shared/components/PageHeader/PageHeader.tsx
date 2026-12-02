@@ -18,14 +18,23 @@ export default function PageHeader({
     if (!withCard) {
         return (
             <header className={`pt-[16px] lg:pt-0 lg:h-[84px] ${className}`}>
-                <h1 className="font-title text-[22px] sm:text-[26px] lg:text-[34px] text-font-accent font-semibold">
-                    {title}
-                </h1>
-                {subtitle && (
-                    <div className="text-[14px] lg:text-[18px] text-font-primary mt-[8px] lg:mt-[20px]">
-                        {subtitle}
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-[16px]">
+                    <div>
+                        <h1 className="font-title text-[22px] sm:text-[26px] lg:text-[34px] text-font-accent font-semibold">
+                            {title}
+                        </h1>
+                        {subtitle && (
+                            <div className="text-[14px] lg:text-[18px] text-font-primary mt-[8px] lg:mt-[20px]">
+                                {subtitle}
+                            </div>
+                        )}
                     </div>
-                )}
+                    {actions && (
+                        <div className="flex flex-wrap items-center gap-[15px] shrink-0">
+                            {actions}
+                        </div>
+                    )}
+                </div>
             </header>
         );
     }
@@ -36,7 +45,7 @@ export default function PageHeader({
             {(actions || subtitle) && (
                 <div className="flex flex-col sm:flex-row sm:items-center gap-[15px] mt-[20px]">
                     {subtitle && <div className="text-[14px] lg:text-[18px] text-font-primary">{subtitle}</div>}
-                    {actions && <div className="flex gap-[15px]">{actions}</div>}
+                    {actions && <div className="flex flex-wrap gap-[15px]">{actions}</div>}
                 </div>
             )}
         </header>
