@@ -74,32 +74,23 @@ export default function HomePage() {
         },
     ];
 
+    const headerSubtitle = isInformation ? (
+        <>Customer ID: <span>{selectedCustomerId}</span></>
+    ) : null;
+
+    const headerActions = isInformation ? (
+        <>
+            <Button title="Send email" icon={false} onClick={handleOpenEmail} />
+            <DropdownButton title="Customize" variant="secondary" items={customizeItems} />
+        </>
+    ) : null;
+
     return (
         <div className="font-text overscroll-x-none min-h-screen pb-[28px] pt-[60px] lg:pt-[50px]">
             <PageHeader
                 title={activeTab?.title ?? ''}
-                subtitle={
-                    isInformation ? (
-                        <>Customer ID: <span>{selectedCustomerId}</span></>
-                    ) : undefined
-                }
-                actions={
-                    isInformation ? (
-                        <>
-                            <Button
-                                title="Send email"
-                                icon={false}
-                                onClick={handleOpenEmail}
-                            />
-
-                            <DropdownButton
-                                title="Customize"
-                                variant="secondary"
-                                items={customizeItems}
-                            />
-                        </>
-                    ) : undefined
-                }
+                subtitle={headerSubtitle}
+                actions={headerActions}
             />
 
             <main className="mt-[24px] lg:mt-[50px]">

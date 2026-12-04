@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import type { InfoCardProps, InfoCardRow } from './InfoCard';
+import {validateInfoValue} from "../../utils/validateInfoValue.ts";
 
 export function useInfoCardViewModel(infoCard: InfoCardProps, onSave?: (rows: InfoCardRow[]) => void) {
     const { rows = [] } = infoCard;
 
     const [isEditing, setIsEditing] = useState(false);
     const [editedValues, setEditedValues] = useState<Record<string, string>>({});
+    const [errors, setErrors] = useState<Record<string, string>>({});
     const [showError, setShowError] = useState(false);
 
     const startEditing = () => {
@@ -15,18 +17,28 @@ export function useInfoCardViewModel(infoCard: InfoCardProps, onSave?: (rows: In
         });
         setEditedValues(draft);
         setIsEditing(true);
+        setErrors({});
         setShowError(false);
     };
 
     const cancelEditing = () => {
         setEditedValues({});
         setIsEditing(false);
+        setErrors({});
         setShowError(false);
     };
 
     const saveEditing = () => {
-        const hasEmpty = rows.some((row) => (editedValues[row.id] ?? '').trim() === '');
-        if (hasEmpty) {
+        const nextErrors: Record<string, string> = {};
+
+        rows.forEach((row) => {
+            const value = editedValues[row.id] ?? '';
+            const error = validateInfoValue(row.id, value);
+            if (error) nextErrors[row.id] = error;
+        });
+
+        if (Object.keys(nextErrors).length > 0) {
+            setErrors(nextErrors);
             setShowError(true);
             return;
         }
@@ -38,11 +50,18 @@ export function useInfoCardViewModel(infoCard: InfoCardProps, onSave?: (rows: In
         onSave?.(updatedRows);
         setIsEditing(false);
         setEditedValues({});
+        setErrors({});
         setShowError(false);
     };
 
     const handleChange = (id: string, value: string) => {
         setEditedValues((prev) => ({ ...prev, [id]: value }));
+        setErrors((prev) => {
+            if (!prev[id]) return prev;
+            const next = { ...prev };
+            delete next[id];
+            return next;
+        });
         if (showError) setShowError(false);
     };
 
@@ -50,6 +69,7 @@ export function useInfoCardViewModel(infoCard: InfoCardProps, onSave?: (rows: In
         rows,
         isEditing,
         editedValues,
+        errors,
         showError,
         startEditing,
         cancelEditing,

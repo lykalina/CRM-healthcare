@@ -1,6 +1,7 @@
 import EditIcon from '../../icons/EditIcon/EditIcon';
 import Button from '../Button/Button';
 import { useInfoCardViewModel } from './useInfoCardViewModel';
+import { INFO_FIELD_PLACEHOLDERS } from './placeholders';
 
 export interface InfoCardRow {
     id: string;
@@ -24,6 +25,7 @@ export default function InfoCard({ infoCard, onSave }: InfoCardComponentProps) {
         rows,
         isEditing,
         editedValues,
+        errors,
         showError,
         startEditing,
         cancelEditing,
@@ -53,34 +55,46 @@ export default function InfoCard({ infoCard, onSave }: InfoCardComponentProps) {
 
             {showError && (
                 <p className="px-[14px] lg:px-[20px] mb-[14px] text-red-500 text-[13px]">
-                    Please fill in all fields
+                    Please fill in all fields correctly
                 </p>
             )}
 
             {rows.length > 0 && (
                 <div className="px-[14px] lg:px-[20px] overflow-y-auto max-h-[301px]">
-                    {rows.map((row) => (
-                        <div
-                            key={row.id}
-                            className="grid grid-cols-1 sm:grid-cols-[120px_1fr] lg:grid-cols-[200px_1fr] gap-x-[20px] gap-y-[2px] py-[10px] border-b border-bg-border last:border-b-0 items-start"
-                        >
-                            <span className="text-text-secondary text-[13px] lg:text-[16px]">
-                                {row.title}
-                            </span>
-                            {isEditing ? (
-                                <input
-                                    type="text"
-                                    value={editedValues[row.id] ?? ''}
-                                    onChange={(e) => handleChange(row.id, e.target.value)}
-                                    className="border border-bg-border rounded px-2 py-1 w-full text-[13px] lg:text-[16px]"
-                                />
-                            ) : (
-                                <span className="text-text-primary text-[13px] lg:text-[16px] break-words min-w-0">
-                                    {row.value}
+                    {rows.map((row) => {
+                        const error = errors[row.id];
+                        return (
+                            <div
+                                key={row.id}
+                                className="grid grid-cols-1 sm:grid-cols-[120px_1fr] lg:grid-cols-[200px_1fr] gap-x-[20px] gap-y-[2px] py-[10px] border-b border-bg-border last:border-b-0 items-start"
+                            >
+                                <span className="text-text-secondary text-[13px] lg:text-[16px]">
+                                    {row.title}
                                 </span>
-                            )}
-                        </div>
-                    ))}
+                                {isEditing ? (
+                                    <div className="flex flex-col gap-[4px] w-full">
+                                        <input
+                                            type="text"
+                                            value={editedValues[row.id] ?? ''}
+                                            onChange={(e) => handleChange(row.id, e.target.value)}
+                                            placeholder={INFO_FIELD_PLACEHOLDERS[row.id] ?? ''}
+                                            aria-invalid={!!error}
+                                            className={`border rounded px-2 py-1 w-full text-[13px] lg:text-[16px] placeholder:text-text-secondary ${
+                                                error ? 'border-red-500' : 'border-bg-border'
+                                            }`}
+                                        />
+                                        {error && (
+                                            <span className="text-red-500 text-[12px]">{error}</span>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <span className="text-text-primary text-[13px] lg:text-[16px] break-words min-w-0">
+                                        {row.value}
+                                    </span>
+                                )}
+                            </div>
+                        );
+                    })}
                 </div>
             )}
         </div>

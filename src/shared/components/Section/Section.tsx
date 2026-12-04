@@ -1,12 +1,17 @@
-
 import SectionIcon from '../../icons/SectionIcon/SectionIcon';
 import Tabs from '../Tabs/Tabs';
 import Button from '../Button/Button';
 import DropdownButton from '../DropdownButton/DropdownButton';
 import {
-    useSectionViewModel,
+    useSectionTabs,
+    useSectionMode,
+    useSectionStorage,
+    useSectionDelete,
+    useSectionDraft,
+    useSectionEdit,
+    todayISO,
+    toInputDate,
     type InfoProps,
-    type SectionMode,
     type SectionSaveMode,
 } from './useSectionViewModel';
 import type { TabItem } from '../Tabs/Tabs';
@@ -30,41 +35,57 @@ export default function Section({
                                     saveMode = 'local',
                                     onInfoChange,
                                 }: SectionProps) {
-    const {
-        sectionTabs,
-        activeTabInfo,
-        mode,
-        modeLabels,
-        modeItems,
-        draftRow,
-        editedRows,
-        showError,
-        hasDraft,
-        handleSelectTab,
-        handleSaveDraft,
-        handleSaveChanges,
-        getDraftInputHandler,
-        getDraftSelectHandler,
-        getDraftInputKeyDownHandler,
-        getDeleteRowHandler,
-        getEditRowChangeHandler,
-        getEditRowSelectHandler,
-        getEditRowKeyDownHandler,
-    } = useSectionViewModel(
-        tabs,
+    const key = storageId ?? customerId;
+
+    const { sectionTabs, selectedTabId, handleSelectTab } = useSectionTabs(tabs);
+    const mode = useSectionMode(() => {
+        draft.reset();
+        edit.reset();
+    });
+    const { localInfo, updateInfo, activeTabInfo } = useSectionStorage(
         info,
-        storageId ?? customerId,
-        onInfoChange,
-        saveMode
+        key,
+        saveMode,
+        selectedTabId,
+        onInfoChange
     );
+    const { getDeleteRowHandler } = useSectionDelete(
+        activeTabInfo,
+        key,
+        saveMode,
+        localInfo,
+        updateInfo
+    );
+    const draft = useSectionDraft(
+        activeTabInfo,
+        key,
+        saveMode,
+        localInfo,
+        updateInfo
+    );
+    const edit = useSectionEdit(
+        activeTabInfo,
+        key,
+        saveMode,
+        localInfo,
+        updateInfo
+    );
+
+    const handleSelectTabWithReset = (id: string) => {
+        handleSelectTab(id);
+        draft.reset();
+        edit.reset();
+    };
+
+    const showError = draft.showError || edit.showError;
 
     return (
         <section className="flex flex-col">
             <div className="mt-[16px] ml-auto mb-[20px]">
                 <DropdownButton
-                    title={modeLabels[mode as SectionMode]}
+                    title={mode.modeLabels[mode.mode]}
                     variant="secondary"
-                    items={modeItems}
+                    items={mode.modeItems}
                 />
             </div>
 
@@ -75,7 +96,7 @@ export default function Section({
                 </header>
 
                 <div className="mt-[16px] lg:mt-[30px]">
-                    <Tabs tabs={sectionTabs} onSelect={handleSelectTab} />
+                    <Tabs tabs={sectionTabs} onSelect={handleSelectTabWithReset} />
 
                     {(!activeTabInfo || activeTabInfo.data.length === 0) && (
                         <p className="px-[14px] lg:pl-[20px] mt-[16px] lg:mt-[20px]">
@@ -88,7 +109,7 @@ export default function Section({
                             <table className="w-full border-collapse text-[12px] sm:text-[14px] lg:text-[16px] min-w-[700px]">
                                 <thead>
                                 <tr className="bg-bg-card">
-                                    {mode === 'delete' && <th className="w-[40px]" />}
+                                    {mode.mode === 'delete' && <th className="w-[40px]" />}
 
                                     {activeTabInfo.columns.map((col) => (
                                         <th
@@ -104,7 +125,7 @@ export default function Section({
                                 <tbody>
                                 {activeTabInfo.data.map((row) => (
                                     <tr key={row.id} className="bg-bg-card">
-                                        {mode === 'delete' && (
+                                        {mode.mode === 'delete' && (
                                             <td className="border border-bg-border text-center">
                                                 <button
                                                     type="button"
@@ -122,15 +143,15 @@ export default function Section({
                                                 key={col.key}
                                                 className="px-[10px] lg:px-[14px] py-[8px] lg:py-[10px] border border-bg-border text-text-primary"
                                             >
-                                                {mode === 'change' ? (
+                                                {mode.mode === 'change' ? (
                                                     col.type === 'select' ? (
                                                         <select
                                                             value={
-                                                                editedRows[row.id]?.[col.key] ??
+                                                                edit.editedRows[row.id]?.[col.key] ??
                                                                 row.values[col.key] ??
                                                                 ''
                                                             }
-                                                            onChange={getEditRowSelectHandler(row.id, col.key)}
+                                                            onChange={edit.getEditRowSelectHandler(row.id, col.key)}
                                                             className="w-full bg-transparent outline-none text-text-secondary"
                                                         >
                                                             <option value="" disabled>
@@ -151,15 +172,27 @@ export default function Section({
                                                                         ? 'date'
                                                                         : 'text'
                                                             }
-                                                            min={col.type === 'number' ? 0 : undefined}
-                                                            step={col.type === 'number' ? 'any' : undefined}
-                                                            value={
-                                                                editedRows[row.id]?.[col.key] ??
-                                                                row.values[col.key] ??
-                                                                ''
+                                                            min={
+                                                                col.type === 'date'
+                                                                    ? todayISO()
+                                                                    : col.type === 'number'
+                                                                        ? 0
+                                                                        : undefined
                                                             }
-                                                            onChange={getEditRowChangeHandler(row.id, col.key)}
-                                                            onKeyDown={getEditRowKeyDownHandler(col.type)}
+                                                            step={col.type === 'number' ? 1 : undefined}
+                                                            value={
+                                                                col.type === 'date'
+                                                                    ? toInputDate(
+                                                                        edit.editedRows[row.id]?.[col.key] ??
+                                                                        row.values[col.key] ??
+                                                                        ''
+                                                                    )
+                                                                    : edit.editedRows[row.id]?.[col.key] ??
+                                                                    row.values[col.key] ??
+                                                                    ''
+                                                            }
+                                                            onChange={edit.getEditRowChangeHandler(row.id, col.key)}
+                                                            onKeyDown={edit.getEditRowKeyDownHandler(col.type)}
                                                             className="w-full bg-transparent outline-none"
                                                         />
                                                     )
@@ -171,7 +204,7 @@ export default function Section({
                                     </tr>
                                 ))}
 
-                                {mode === 'add' && (
+                                {mode.mode === 'add' && (
                                     <tr className="bg-bg-card">
                                         {activeTabInfo.columns.map((col) => (
                                             <td
@@ -180,8 +213,8 @@ export default function Section({
                                             >
                                                 {col.type === 'select' ? (
                                                     <select
-                                                        value={draftRow[col.key] ?? ''}
-                                                        onChange={getDraftSelectHandler(col.key)}
+                                                        value={draft.draftRow[col.key] ?? ''}
+                                                        onChange={draft.getDraftSelectHandler(col.key)}
                                                         className="w-full px-[10px] lg:px-[14px] py-[8px] lg:py-[10px] bg-transparent outline-none text-text-secondary"
                                                     >
                                                         <option value="" disabled>
@@ -202,11 +235,21 @@ export default function Section({
                                                                     ? 'date'
                                                                     : 'text'
                                                         }
-                                                        min={col.type === 'number' ? 0 : undefined}
-                                                        step={col.type === 'number' ? 'any' : undefined}
-                                                        value={draftRow[col.key] ?? ''}
-                                                        onChange={getDraftInputHandler(col.key)}
-                                                        onKeyDown={getDraftInputKeyDownHandler(col.type)}
+                                                        min={
+                                                            col.type === 'date'
+                                                                ? todayISO()
+                                                                : col.type === 'number'
+                                                                    ? 0
+                                                                    : undefined
+                                                        }
+                                                        step={col.type === 'number' ? 1 : undefined}
+                                                        value={
+                                                            col.type === 'date'
+                                                                ? toInputDate(draft.draftRow[col.key] ?? '')
+                                                                : draft.draftRow[col.key] ?? ''
+                                                        }
+                                                        onChange={draft.getDraftInputHandler(col.key)}
+                                                        onKeyDown={draft.getDraftInputKeyDownHandler(col.type)}
                                                         placeholder={col.placeholder}
                                                         className="w-full px-[10px] lg:px-[14px] py-[8px] lg:py-[10px] bg-transparent outline-none text-text-secondary placeholder:text-text-secondary"
                                                     />
@@ -224,22 +267,22 @@ export default function Section({
                                 </p>
                             )}
 
-                            {mode === 'add' && hasDraft && (
+                            {mode.mode === 'add' && draft.hasDraft && (
                                 <div className="flex justify-end mt-[16px]">
                                     <Button
                                         title="Save"
                                         icon={false}
-                                        onClick={handleSaveDraft}
+                                        onClick={draft.handleSaveDraft}
                                     />
                                 </div>
                             )}
 
-                            {mode === 'change' && Object.keys(editedRows).length > 0 && (
+                            {mode.mode === 'change' && Object.keys(edit.editedRows).length > 0 && (
                                 <div className="flex justify-end mt-[16px]">
                                     <Button
                                         title="Save changes"
                                         icon={false}
-                                        onClick={handleSaveChanges}
+                                        onClick={edit.handleSaveChanges}
                                     />
                                 </div>
                             )}
