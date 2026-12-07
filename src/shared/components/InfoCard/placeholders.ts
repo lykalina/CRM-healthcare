@@ -1,0 +1,15 @@
+export const INFO_FIELD_PLACEHOLDERS: Record<string, string> = {
+    name: 'e.g. Palma Pvt Ltd',
+    address: 'e.g. 548 Orn Isle, West Marline, NV 14898-4576',
+    boardLine: 'e.g. 0192330076',
+    phone: 'e.g. 7757666687',
+    city: 'e.g. West Marline',
+    state: 'e.g. Nevada',
+    website: 'e.g. www.palma.com',
+    leadId: 'e.g. NO1602',
+    companyName: 'e.g. Palma Pvt Ltd',
+    contactName: 'e.g. Sarang Jonson',
+    position: 'e.g. Communication Manager',
+    additionalPhone: 'e.g. 7757253071',
+    email: 'e.g. sarang.jonson@palma.com',
+};
